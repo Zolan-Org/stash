@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:stash/core/format/money_format.dart';
+import 'package:stash/core/l10n/app_copy.dart';
 import 'package:stash/core/theme/app_colors.dart';
 import 'package:stash/data/models/bucket.dart';
-import 'package:stash/data/plan_math.dart';
-import 'package:stash/shared/widgets/section_label.dart';
+import 'package:stash/features/settings/settings_sheet.dart';
+import 'package:stash/l10n/app_localizations.dart';
 import 'package:stash/shared/widgets/stash_scope.dart';
 
 class PlanScreen extends StatefulWidget {
@@ -16,6 +17,7 @@ class PlanScreen extends StatefulWidget {
 
 class _PlanScreenState extends State<PlanScreen> {
   final TextEditingController _incomeController = TextEditingController();
+  final MenuController _menuController = MenuController();
   var _seeded = false;
 
   @override
@@ -37,32 +39,30 @@ class _PlanScreenState extends State<PlanScreen> {
   @override
   Widget build(BuildContext context) {
     final store = StashScope.of(context);
+    final l10n = AppLocalizations.of(context);
     final plan = store.plan;
     final amounts = plan.amounts;
-    final presets = [
-      PlanPreset.starting,
-      PlanPreset.debt,
-      PlanPreset.building,
-    ];
+    final top = MediaQuery.paddingOf(context).top;
+    const presets = [PlanPreset.starting, PlanPreset.debt, PlanPreset.building];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      padding: EdgeInsets.fromLTRB(20, top + 8, 20, 28),
       children: [
-        Text(
-          'Payday split',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Divide take-home pay before spending starts.',
-          style: TextStyle(color: AppColors.muted),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.navPlan,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+            ),
+            const SettingsButton(),
+          ],
         ),
         const SizedBox(height: 20),
-        const SectionLabel('Monthly income'),
-        const SizedBox(height: 10),
         TextField(
           controller: _incomeController,
           keyboardType: TextInputType.number,
@@ -70,155 +70,152 @@ class _PlanScreenState extends State<PlanScreen> {
             FilteringTextInputFormatter.digitsOnly,
             const _GroupDigitsFormatter(),
           ],
-          decoration: const InputDecoration(
-            prefixText: 'Ks ',
-            hintText: 'Take-home pay',
+          decoration: InputDecoration(
+            prefixText: store.currency.symbol,
+            hintText: l10n.takeHomeHint,
           ),
-          onChanged: (value) {
-            store.setIncome(parseMoney(value) ?? 0);
+          onChanged: (value) => store.setIncome(parseMoney(value) ?? 0),
+        ),
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return MenuAnchor(
+              controller: _menuController,
+              style: MenuStyle(
+                backgroundColor: const WidgetStatePropertyAll(AppColors.card),
+                surfaceTintColor: const WidgetStatePropertyAll(
+                  Colors.transparent,
+                ),
+                elevation: const WidgetStatePropertyAll(2),
+                minimumSize: WidgetStatePropertyAll(
+                  Size(constraints.maxWidth, 48),
+                ),
+              ),
+              alignmentOffset: const Offset(0, 6),
+              menuChildren: [
+                for (final preset in presets)
+                  MenuItemButton(
+                    onPressed: () => store.applyPreset(preset),
+                    child: Text(l10n.presetLabel(preset)),
+                  ),
+              ],
+              builder: (context, controller, child) {
+                return Material(
+                  color: AppColors.paper,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: AppColors.line),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      if (controller.isOpen) {
+                        controller.close();
+                      } else {
+                        controller.open();
+                      }
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.presetLabel(plan.preset),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            controller.isOpen
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            color: AppColors.muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
           },
         ),
         const SizedBox(height: 20),
-        const SectionLabel('Preset'),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final preset in presets)
-              ChoiceChip(
-                label: Text(preset.label),
-                selected: plan.preset == preset,
-                selectedColor: AppColors.greenSoft,
-                labelStyle: TextStyle(
-                  color: plan.preset == preset ? AppColors.green : AppColors.ink,
-                  fontWeight: FontWeight.w600,
-                ),
-                side: BorderSide(
-                  color: plan.preset == preset ? AppColors.green : AppColors.line,
-                ),
-                onSelected: (_) => store.applyPreset(preset),
-              ),
-            if (plan.preset == PlanPreset.custom)
-              const ChoiceChip(
-                label: Text('Custom'),
-                selected: true,
-                selectedColor: AppColors.greenSoft,
-                labelStyle: TextStyle(
-                  color: AppColors.green,
-                  fontWeight: FontWeight.w600,
-                ),
-                side: BorderSide(color: AppColors.green),
-                onSelected: null,
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          planStatus(plan),
-          style: const TextStyle(color: AppColors.muted, height: 1.4),
-        ),
-        const SizedBox(height: 20),
-        const SectionLabel('Shares'),
-        const SizedBox(height: 10),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: Column(
-              children: [
-                for (final bucket in Bucket.values)
-                  _ShareSlider(
-                    label: bucket.label,
-                    detail: bucket.detail,
-                    percent: plan.percentOf(bucket),
-                    amount: amounts[bucket]!,
-                    onChanged: (value) => store.setBucket(bucket, value.round()),
-                  ),
-              ],
-            ),
+        for (final bucket in Bucket.values) ...[
+          _ShareRow(
+            label: l10n.bucketLabel(bucket),
+            percent: plan.percentOf(bucket),
+            amount: store.money(amounts[bucket]!),
+            onMinus: () => store.setBucket(bucket, plan.percentOf(bucket) - 1),
+            onPlus: () => store.setBucket(bucket, plan.percentOf(bucket) + 1),
           ),
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Safe to spend is must spend plus wants. The rest leaves your spending balance on payday.',
-                    style: TextStyle(color: AppColors.muted, height: 1.4),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  '${plan.totalPercent}%',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.green,
-                    fontSize: 18,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+          if (bucket != Bucket.savings)
+            const Divider(height: 1, indent: 0, endIndent: 0),
+        ],
       ],
     );
   }
 }
 
-class _ShareSlider extends StatelessWidget {
-  const _ShareSlider({
+class _ShareRow extends StatelessWidget {
+  const _ShareRow({
     required this.label,
-    required this.detail,
     required this.percent,
     required this.amount,
-    required this.onChanged,
+    required this.onMinus,
+    required this.onPlus,
   });
 
   final String label;
-  final String detail;
   final int percent;
-  final int amount;
-  final ValueChanged<double> onChanged;
+  final String amount;
+  final VoidCallback onMinus;
+  final VoidCallback onPlus;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   label,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-              ),
-              Text(
-                '$percent%',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.green,
+                const SizedBox(height: 2),
+                Text(
+                  amount,
+                  style: const TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                formatMoney(amount),
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ],
+              ],
+            ),
           ),
-          Text(detail, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-          Slider(
-            value: percent.toDouble(),
-            max: 100,
-            divisions: 100,
-            label: '$percent%',
-            onChanged: onChanged,
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: percent > 0 ? onMinus : null,
+            icon: const Icon(Icons.remove, size: 18),
+          ),
+          SizedBox(
+            width: 44,
+            child: Text(
+              '$percent%',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: percent < 100 ? onPlus : null,
+            icon: const Icon(Icons.add, size: 18),
           ),
         ],
       ),

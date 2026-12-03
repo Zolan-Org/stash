@@ -1,39 +1,12 @@
-const monthLabels = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+import 'package:stash/core/l10n/app_copy.dart';
+import 'package:stash/l10n/app_localizations.dart';
 
-const shortMonthLabels = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-String formatMonth(DateTime date) {
-  return '${monthLabels[date.month - 1]} ${date.year}';
+String formatMonth(AppLocalizations l10n, DateTime date) {
+  return '${l10n.fullMonth(date.month)} ${date.year}';
 }
 
-String formatShortDate(DateTime date) {
-  return '${date.day} ${shortMonthLabels[date.month - 1]}';
+String formatShortDate(AppLocalizations l10n, DateTime date) {
+  return '${date.day} ${l10n.shortMonth(date.month)}';
 }
 
 String ordinalDay(int day) {
@@ -69,16 +42,17 @@ DateTime _dueDate(int year, int month, int dueDay) {
   return DateTime(year, month, day);
 }
 
-String dueLabel(int dueDay, DateTime now) {
+String dueLabel(AppLocalizations l10n, int dueDay, DateTime now) {
   final days = daysUntilDue(dueDay, now);
   if (days == 0) {
-    return 'Due today';
+    return l10n.dueToday;
   }
   if (days == 1) {
-    return 'Due tomorrow';
+    return l10n.dueTomorrow;
   }
   if (days <= 5) {
-    return 'Due in $days days';
+    return l10n.dueInDays(days);
   }
-  return 'Due on the ${ordinalDay(dueDay)}';
+  final day = l10n.localeName.startsWith('my') ? '$dueDay' : ordinalDay(dueDay);
+  return l10n.dueOnDay(day);
 }
