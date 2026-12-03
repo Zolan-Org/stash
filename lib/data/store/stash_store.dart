@@ -1,12 +1,14 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stash/data/models/currency_option.dart';
 import 'package:stash/core/format/date_format.dart';
 import 'package:stash/data/models/bill.dart';
 import 'package:stash/data/models/bucket.dart';
 import 'package:stash/data/models/expense.dart';
 import 'package:stash/data/models/money_plan.dart';
+import 'package:stash/core/format/money_format.dart';
 import 'package:stash/data/plan_math.dart';
 
 class StashStore extends ChangeNotifier {
@@ -15,6 +17,12 @@ class StashStore extends ChangeNotifier {
   MoneyPlan plan = MoneyPlan.initial();
   List<Expense> expenses = [];
   List<Bill> bills = [];
+  Locale locale = const Locale('en');
+  String currencyCode = 'MMK';
+
+  CurrencyOption get currency => currencyByCode(currencyCode);
+
+  String money(int value) => formatMoney(value, currency);
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -32,7 +40,20 @@ class StashStore extends ChangeNotifier {
       for (final item in json['bills'] as List<dynamic>)
         Bill.fromJson(item as Map<String, dynamic>),
     ];
+    final language = json['locale'] as String? ?? 'en';
+    locale = Locale(language == 'my' ? 'my' : 'en');
+    currencyCode = currencyByCode(json['currency'] as String? ?? 'MMK').code;
     notifyListeners();
+  }
+
+  void setLocale(Locale value) {
+    locale = Locale(value.languageCode == 'my' ? 'my' : 'en');
+    _persist();
+  }
+
+  void setCurrency(String code) {
+    currencyCode = currencyByCode(code).code;
+    _persist();
   }
 
   Map<Bucket, int> get bucketAmounts => plan.amounts;
@@ -156,6 +177,8 @@ class StashStore extends ChangeNotifier {
         'plan': plan.toJson(),
         'expenses': [for (final expense in expenses) expense.toJson()],
         'bills': [for (final bill in bills) bill.toJson()],
+        'locale': locale.languageCode,
+        'currency': currencyCode,
       }),
     );
   }

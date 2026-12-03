@@ -1,0 +1,144 @@
+{
+  "@@locale": "en",
+  "tagline": "Keep what you mean to keep",
+  "safeToSpendToday": "SAFE TO SPEND TODAY",
+  "overThisMonth": "Over this month by {amount}",
+  "@overThisMonth": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "stillToSpend": "{when} · {amount} still to spend",
+  "@stillToSpend": {
+    "placeholders": {
+      "when": {"type": "String"},
+      "amount": {"type": "String"}
+    }
+  },
+  "daysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@daysLeft": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "spentOf": "{spent} spent of {spendable}",
+  "@spentOf": {
+    "placeholders": {
+      "spent": {"type": "String"},
+      "spendable": {"type": "String"}
+    }
+  },
+  "monthBucketsUsed": "Must spend and wants are used up",
+  "leftForNeeds": "{amount} left for must-spend and wants",
+  "@leftForNeeds": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "thisPayday": "This payday",
+  "recent": "Recent",
+  "emptyExpensesTitle": "No spending logged yet",
+  "emptyExpensesBody": "Add an expense from the Spend tab. It takes a few seconds.",
+  "navHome": "Home",
+  "navPlan": "Plan",
+  "navSpend": "Spend",
+  "navBills": "Bills",
+  "paydaySplit": "Payday split",
+  "paydaySplitSubtitle": "Divide take-home pay before spending starts.",
+  "monthlyIncome": "Monthly income",
+  "takeHomeHint": "Take-home pay",
+  "preset": "Preset",
+  "presetStarting": "Starting out",
+  "presetDebt": "Paying debt",
+  "presetBuilding": "Building savings",
+  "presetCustom": "Custom",
+  "statusStarting": "No cushion yet. Emergency stays at 15% until you have a month of must-pay bills.",
+  "statusDebt": "A cushion is started. Extra debt payments stay at least as large as savings.",
+  "statusBuilding": "Debt is clear. That share has moved into savings.",
+  "statusCustom": "Custom split. These five parts add up to 100%.",
+  "shares": "Shares",
+  "safeToSpendNote": "Safe to spend is must spend plus wants. The rest leaves your spending balance on payday.",
+  "bucketMustSpend": "Must spend",
+  "bucketWants": "Wants",
+  "bucketEmergency": "Emergency",
+  "bucketDebt": "Debt",
+  "bucketSavings": "Savings",
+  "detailMustSpend": "Rent, food, transport, bills",
+  "detailWants": "Eating out, shopping, fun",
+  "detailEmergency": "Cash you do not touch",
+  "detailDebt": "Extra, above the minimum",
+  "detailSavings": "Goals you are keeping",
+  "spending": "Spending",
+  "nothingLogged": "Nothing logged this month. Tap Add and enter the amount, then a category.",
+  "add": "Add",
+  "expenseRemoved": "Expense removed",
+  "undo": "Undo",
+  "addExpense": "Add expense",
+  "amount": "Amount",
+  "noteOptional": "Note, optional",
+  "saveExpense": "Save expense",
+  "bills": "Bills",
+  "billsSubtitle": "Money that has to leave before you spend.",
+  "emptyBills": "Add rent, phone, and loan payments so a due date does not surprise you.",
+  "billRemoved": "{name} removed",
+  "@billRemoved": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "addBill": "Add bill",
+  "billNameHint": "Rent, phone, loan",
+  "dueDay": "Due day",
+  "saveBill": "Save bill",
+  "dueToday": "Due today",
+  "dueTomorrow": "Due tomorrow",
+  "dueInDays": "Due in {days} days",
+  "@dueInDays": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "dueOnDay": "Due on the {day}",
+  "@dueOnDay": {
+    "placeholders": {
+      "day": {"type": "String"}
+    }
+  },
+  "soon": "Soon",
+  "catFood": "Food",
+  "catTransport": "Transport",
+  "catBills": "Bills",
+  "catShopping": "Shopping",
+  "catHealth": "Health",
+  "catFun": "Fun",
+  "catOther": "Other",
+  "settings": "Settings",
+  "language": "Language",
+  "currency": "Currency",
+  "english": "English",
+  "myanmar": "မြန်မာ",
+  "monthJanuary": "January",
+  "monthFebruary": "February",
+  "monthMarch": "March",
+  "monthApril": "April",
+  "monthMay": "May",
+  "monthJune": "June",
+  "monthJuly": "July",
+  "monthAugust": "August",
+  "monthSeptember": "September",
+  "monthOctober": "October",
+  "monthNovember": "November",
+  "monthDecember": "December",
+  "shortJanuary": "Jan",
+  "shortFebruary": "Feb",
+  "shortMarch": "Mar",
+  "shortApril": "Apr",
+  "shortMay": "May",
+  "shortJune": "Jun",
+  "shortJuly": "Jul",
+  "shortAugust": "Aug",
+  "shortSeptember": "Sep",
+  "shortOctober": "Oct",
+  "shortNovember": "Nov",
+  "shortDecember": "Dec"
+}

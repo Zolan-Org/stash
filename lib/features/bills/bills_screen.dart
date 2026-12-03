@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:stash/core/format/date_format.dart';
-import 'package:stash/core/format/money_format.dart';
 import 'package:stash/core/theme/app_colors.dart';
 import 'package:stash/data/models/bill.dart';
 import 'package:stash/features/bills/add_bill_sheet.dart';
+import 'package:stash/features/settings/settings_sheet.dart';
+import 'package:stash/l10n/app_localizations.dart';
 import 'package:stash/shared/widgets/stash_scope.dart';
 
 class BillsScreen extends StatelessWidget {
@@ -12,6 +13,7 @@ class BillsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = StashScope.of(context);
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final bills = [...store.bills]
       ..sort(
@@ -31,31 +33,38 @@ class BillsScreen extends StatelessWidget {
           );
         },
         icon: const Icon(Icons.add),
-        label: const Text('Add'),
+        label: Text(l10n.add),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
+        padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, 96),
         children: [
-          Text(
-            'Bills',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.bills,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+              ),
+              const SettingsButton(),
+            ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Money that has to leave before you spend.',
-            style: TextStyle(color: AppColors.muted),
+          Text(
+            l10n.billsSubtitle,
+            style: const TextStyle(color: AppColors.muted),
           ),
           const SizedBox(height: 16),
           if (bills.isEmpty)
-            const Card(
+            Card(
               child: Padding(
-                padding: EdgeInsets.all(18),
+                padding: const EdgeInsets.all(18),
                 child: Text(
-                  'Add rent, phone, and loan payments so a due date does not surprise you.',
-                  style: TextStyle(color: AppColors.muted, height: 1.4),
+                  l10n.emptyBills,
+                  style: const TextStyle(color: AppColors.muted, height: 1.4),
                 ),
               ),
             )
@@ -85,6 +94,7 @@ class _BillTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = StashScope.of(context);
+    final l10n = AppLocalizations.of(context);
     final days = daysUntilDue(bill.dueDay, now);
     final soon = days <= 5;
     return Dismissible(
@@ -100,9 +110,9 @@ class _BillTile extends StatelessWidget {
         store.removeBill(bill.id);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${bill.name} removed'),
+            content: Text(l10n.billRemoved(bill.name)),
             action: SnackBarAction(
-              label: 'Undo',
+              label: l10n.undo,
               onPressed: () => store.restoreBill(bill),
             ),
           ),
@@ -113,18 +123,18 @@ class _BillTile extends StatelessWidget {
           bill.name,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
-        subtitle: Text(dueLabel(bill.dueDay, now)),
+        subtitle: Text(dueLabel(l10n, bill.dueDay, now)),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              formatMoney(bill.amount),
+              store.money(bill.amount),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             if (soon)
-              const Text(
-                'Soon',
+              Text(
+                l10n.soon,
                 style: TextStyle(
                   color: AppColors.goldDeep,
                   fontWeight: FontWeight.w700,

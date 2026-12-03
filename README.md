@@ -12,7 +12,7 @@ Income, expenses, and bills stay on the phone. Stash has no account, no server, 
 - Log an expense with an amount, a category, and an optional note.
 - Keep a list of bills and see which ones are due within five days.
 
-Amounts are shown in kyat (`Ks`).
+The app is in English and Myanmar. The default currency is the Myanmar kyat, and Settings lets you switch language and currency. Each currency is shown with its flag.
 
 ### Presets
 

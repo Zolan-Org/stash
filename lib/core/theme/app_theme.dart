@@ -20,6 +20,7 @@ abstract final class AppTheme {
       textTheme: ThemeData.light().textTheme.apply(
         bodyColor: AppColors.ink,
         displayColor: AppColors.ink,
+        fontFamilyFallback: const ['NotoSansMyanmar'],
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.paper,

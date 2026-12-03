@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:stash/core/constants/spend_categories.dart';
 import 'package:stash/core/format/date_format.dart';
-import 'package:stash/core/format/money_format.dart';
+import 'package:stash/core/l10n/app_copy.dart';
 import 'package:stash/core/theme/app_colors.dart';
 import 'package:stash/data/models/expense.dart';
 import 'package:stash/features/expenses/add_expense_sheet.dart';
+import 'package:stash/features/settings/settings_sheet.dart';
+import 'package:stash/l10n/app_localizations.dart';
 import 'package:stash/shared/widgets/stash_scope.dart';
 
 class ExpensesScreen extends StatelessWidget {
@@ -13,6 +15,7 @@ class ExpensesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = StashScope.of(context);
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final monthExpenses = [...store.expensesInMonth(now)]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -31,31 +34,38 @@ class ExpensesScreen extends StatelessWidget {
           );
         },
         icon: const Icon(Icons.add),
-        label: const Text('Add'),
+        label: Text(l10n.add),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
+        padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, 96),
         children: [
-          Text(
-            'Spending',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.spending,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+              ),
+              const SettingsButton(),
+            ],
           ),
           const SizedBox(height: 6),
           Text(
-            '${formatMonth(now)} · ${formatMoney(spent)}',
+            '${formatMonth(l10n, now)} · ${store.money(spent)}',
             style: const TextStyle(color: AppColors.muted),
           ),
           const SizedBox(height: 16),
           if (monthExpenses.isEmpty)
-            const Card(
+            Card(
               child: Padding(
-                padding: EdgeInsets.all(18),
+                padding: const EdgeInsets.all(18),
                 child: Text(
-                  'Nothing logged this month. Tap Add and enter the amount, then a category.',
-                  style: TextStyle(color: AppColors.muted, height: 1.4),
+                  l10n.nothingLogged,
+                  style: const TextStyle(color: AppColors.muted, height: 1.4),
                 ),
               ),
             )
@@ -84,6 +94,7 @@ class _ExpenseTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = StashScope.of(context);
+    final l10n = AppLocalizations.of(context);
     final category = categoryByName(expense.category);
     return Dismissible(
       key: ValueKey(expense.id),
@@ -98,9 +109,9 @@ class _ExpenseTile extends StatelessWidget {
         store.removeExpense(expense.id);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Expense removed'),
+            content: Text(l10n.expenseRemoved),
             action: SnackBarAction(
-              label: 'Undo',
+              label: l10n.undo,
               onPressed: () => store.restoreExpense(expense),
             ),
           ),
@@ -113,14 +124,14 @@ class _ExpenseTile extends StatelessWidget {
           child: Icon(category.icon),
         ),
         title: Text(
-          expense.note.isEmpty ? expense.category : expense.note,
+          expense.note.isEmpty ? l10n.categoryLabel(expense.category) : expense.note,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${expense.category} · ${formatShortDate(expense.createdAt)}',
+          '${l10n.categoryLabel(expense.category)} · ${formatShortDate(l10n, expense.createdAt)}',
         ),
         trailing: Text(
-          formatMoney(expense.amount),
+          store.money(expense.amount),
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),

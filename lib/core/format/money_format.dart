@@ -1,3 +1,5 @@
+import 'package:stash/data/models/currency_option.dart';
+
 String formatGrouped(int value) {
   final digits = value.abs().toString();
   final buffer = StringBuffer();
@@ -10,12 +12,13 @@ String formatGrouped(int value) {
   return buffer.toString();
 }
 
-String formatMoney(int value) {
-  final grouped = formatGrouped(value);
+String formatMoney(int value, CurrencyOption currency) {
+  final grouped = formatGrouped(value.abs());
+  final body = '${currency.symbol}$grouped';
   if (value < 0) {
-    return '-Ks $grouped';
+    return '-$body';
   }
-  return 'Ks $grouped';
+  return body;
 }
 
 int? parseMoney(String text) {

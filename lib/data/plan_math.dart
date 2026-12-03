@@ -77,15 +77,3 @@ int safeToSpendToday({required int remaining, required int daysLeft}) {
   }
   return remaining ~/ daysLeft;
 }
-
-String planStatus(MoneyPlan plan) {
-  return switch (plan.preset) {
-    PlanPreset.starting =>
-      'No cushion yet. Emergency stays at 15% until you have a month of must-pay bills.',
-    PlanPreset.debt =>
-      'A cushion is started. Extra debt payments stay at least as large as savings.',
-    PlanPreset.building =>
-      'Debt is clear. That share has moved into savings.',
-    PlanPreset.custom => 'Custom split. These five parts add up to 100%.',
-  };
-}
